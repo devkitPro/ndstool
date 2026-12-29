@@ -98,7 +98,8 @@ void FixHeaderCRC(char *ndsfilename)
 {
 	fNDS = fopen(ndsfilename, "r+b");
 	if (!fNDS) { fprintf(stderr, "Cannot open file '%s'.\n", ndsfilename); exit(1); }
-	fread(&header, 512, 1, fNDS);
+	memset(&header, 0, sizeof(Header));
+	fread(&header, sizeof(Header), 1, fNDS);
 	header.logo_crc = CalcLogoCRC(header);
 	header.header_crc = CalcHeaderCRC(header);
 
@@ -112,7 +113,7 @@ void FixHeaderCRC(char *ndsfilename)
 	}
 
 	fseek(fNDS, 0, SEEK_SET);
-	fwrite(&header, header.rom_header_size, 1, fNDS);
+	fwrite(&header, sizeof(Header), 1, fNDS);
 	fclose(fNDS);
 }
 
